@@ -68,13 +68,18 @@
     </ul>
 
     <h3>5. Back up your projects before changing phones or uninstalling</h3>
-    <p>Projects and photos live in the app's private sandbox. Uninstalling SiteProof permanently deletes local sandbox data. Use <strong>Settings → Backup / Export Full Backup</strong> to save the complete JSON backup (including photo data) to Files, AirDrop or an external drive. Keep exported PDF reports as well for long-term archives.</p>
+    <p>Projects and photos live in the app's private sandbox. Uninstalling SiteProof permanently deletes local sandbox data. Use <strong>Settings → Export Local Backup (JSON)</strong> to save the complete JSON backup (including photo data) to Files, AirDrop or an external drive. Keep exported PDF reports as well for long-term archives.</p>
 
-    <h3>6. Exporting PDF and sharing photos</h3>
-    <p>Tap <strong>Export PDF</strong> inside a project workspace to generate the report locally. Use the iOS Share Sheet to send via AirDrop, Messages, Mail or Files. The SHA-256 shown in the export summary and hash appendix is calculated on-device and lets a recipient verify file integrity. Recipients can verify files for free (no account, no upload) with our <a href="verify.html">Offline SHA-256 Hash Verifier</a>.</p>
+    <h3>6. Exporting PDF, sharing photos and verifying SHA-256 hashes</h3>
+    <p>Tap <strong>Export PDF</strong> inside a project workspace to generate the report locally. Use the iOS Share Sheet to send via AirDrop, Messages, Mail or Files. Recipients can verify files for free (no account, files never uploaded) with our <a href="verify.html">Offline SHA-256 Hash Verifier</a>:</p>
+    <ul>
+      <li><strong>For exported photos (.jpg):</strong> compare against the <strong>Exported SHA-256</strong> values in the PDF's hash appendix (those match SiteProof's watermark-baked export JPGs, while <em>Original source SHA-256</em> matches the untouched original photo file).</li>
+      <li><strong>For the PDF file itself (.pdf):</strong> the PDF's own SHA-256 appears on the <strong>PDF Ready</strong> confirmation screen right after export. Copy it there and send it along with the PDF so the recipient can verify the exact PDF file.</li>
+      <li>Messaging apps that compress photos change file bytes and cause a hash mismatch. Send originals via AirDrop, Files or email attachments for hash verification.</li>
+    </ul>
 
     <h3>7. App Lock (Face ID / Touch ID) troubleshooting</h3>
-    <p>App Lock uses iOS biometric authentication on your device; we never see or store biometric data. If Face ID is unavailable or fails during setup, SiteProof keeps App Lock off rather than locking you out. You can still unlock with your device passcode through the iOS prompt, or disable App Lock in iOS/device settings if biometrics are reset.</p>
+    <p>App Lock uses iOS device-owner authentication on your device; we never see or store biometric data. If Face ID is unavailable or fails during setup, SiteProof keeps App Lock off rather than locking you out. If biometrics are not recognized on the lock screen, iOS also lets you unlock with your device passcode. To turn App Lock off, unlock the app and go to <strong>Settings → Biometric App Lock</strong> inside SiteProof (App Lock is managed inside the app, not in the iOS Settings app).</p>
   </section>
 
   <section class="card" id="contact">

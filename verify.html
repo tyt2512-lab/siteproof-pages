@@ -39,14 +39,18 @@
   <section class="card">
     <div class="tag">100% LOCAL IN YOUR BROWSER · NO UPLOAD · NO ACCOUNT</div>
     <h1>SiteProof SHA-256 Hash Verifier</h1>
-    <p>Use this free tool to check whether a SiteProof PDF report or exported evidence photo has changed since it was generated. Paste the SHA-256 values printed in the PDF's hash appendix below, then select or drop your files.</p>
+    <p>Use this free tool to check whether an exported evidence photo (.jpg) or a SiteProof PDF report file (.pdf) has changed since it was exported. Which hash to copy depends on the file you are checking:</p>
+    <ul>
+      <li><strong>Checking an exported evidence photo (.jpg):</strong> open the <strong>SHA-256 Integrity Manifest</strong> appendix at the end of the PDF report and copy the <strong>Exported SHA-256</strong> value shown for that photo. You can also paste the whole appendix text below — this tool extracts every 64-character hash and checks each of your files against the list.</li>
+      <li><strong>Checking the PDF report file itself (.pdf):</strong> ask the sender for the <strong>PDF SHA-256 shown on the app's export confirmation screen ("PDF Ready" dialog, in the box above the Share button)</strong>. A file cannot contain its own hash, so the appendix inside the PDF does not list a hash for the PDF file itself.</li>
+    </ul>
     <p class="note">Privacy by design: hashing runs entirely inside your browser on this device. Your files and pasted hashes are never uploaded to our servers (we do not operate file-upload servers). You can even save this page and use it offline.</p>
     <p class="nav"><a href="index.html">← SiteProof Support &amp; FAQ</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a></p>
   </section>
 
   <section class="card">
-    <h2>1. Expected SHA-256 values (from PDF report)</h2>
-    <p style="margin-top:0">Paste one or more 64-character hex hashes copied from the report's SHA-256 manifest / appendix. Leave blank to simply compute hashes without matching.</p>
+    <h2>1. Expected SHA-256 values (from PDF appendix or export screen)</h2>
+    <p style="margin-top:0">Paste one or more 64-character hex hashes. In the PDF appendix, <strong>Exported SHA-256</strong> matches the baked export JPG produced by SiteProof, whereas <strong>Original source SHA-256</strong> matches the untouched original camera/import file before watermarking. <strong>Manifest root hash</strong> summarizes the whole photo list and is not the digest of a single file. Leave blank to simply compute hashes without matching.</p>
     <label for="expected" style="font-size:14px;font-weight:600">Expected hashes (whitespace or line separated)</label>
     <textarea id="expected" placeholder="e.g. 3a7f...9c2e&#10;Paste one or several SHA-256 values here" spellcheck="false" autocomplete="off"></textarea>
   </section>
@@ -70,7 +74,7 @@
     <h2>What a match proves — and what it does not</h2>
     <ul>
       <li><strong>Match:</strong> The file's SHA-256 digest equals one listed in the report, so this exact byte-for-byte file matches the recorded digest. Even a 1-byte change produces a completely different digest.</li>
-      <li><strong>Mismatch:</strong> None of the expected hashes you pasted match this file. The file may be a different export, compressed by a messaging app, or modified after export.</li>
+      <li><strong>Mismatch:</strong> None of the expected hashes you pasted match this file. Common causes: checking a .pdf file against photo hashes from the appendix (use the PDF hash from the sender's export screen instead), sending images through a messaging app that recompresses them (send via AirDrop, Files or email attachment as original files), or a different or modified export.</li>
       <li><strong>Limits:</strong> Hash comparison is tamper-evidence for exported files, not government notarization. Always compare against the SHA-256 printed in the original PDF report you received from the sender.</li>
     </ul>
   </section>
