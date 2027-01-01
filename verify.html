@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Free offline SHA-256 verifier for SiteProof reports and evidence photos. Files are hashed locally in your browser and never uploaded to any server.">
+  <title>SiteProof Offline Hash Verifier — Verify Report Files</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 820px; margin: 0 auto; padding: 32px 20px 56px; background: #F4F5F3; color: #14181B; line-height: 1.6; }
+    .card { background: #FFFFFF; border-radius: 16px; padding: 26px 28px; margin-bottom: 20px; border: 1px solid #E2E5E8; }
+    .tag { color: #0F4C5C; font-weight: 600; font-size: 13px; letter-spacing: 0.3px; }
+    h1 { font-size: 28px; margin: 8px 0 10px; line-height: 1.25; }
+    h2 { font-size: 19px; margin: 0 0 10px; }
+    p, li { font-size: 15px; color: #2D353B; }
+    .note { background: #E6F2F4; color: #0F4C5C; border-radius: 10px; padding: 12px 14px; font-size: 14px; font-weight: 500; }
+    #dropzone { border: 2px dashed #0F4C5C; border-radius: 12px; padding: 28px 16px; text-align: center; background: #FAFCFC; cursor: pointer; }
+    #dropzone.over { background: #E6F2F4; }
+    button { font: inherit; font-weight: 500; border-radius: 10px; padding: 10px 16px; min-height: 44px; cursor: pointer; border: 1px solid #0F4C5C; }
+    .primary { background: #0F4C5C; color: #FFFFFF; }
+    .secondary { background: #FFFFFF; color: #0F4C5C; margin-left: 8px; }
+    textarea { width: 100%; box-sizing: border-box; min-height: 96px; border: 1px solid #C5CDD3; border-radius: 10px; padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; resize: vertical; }
+    .item { border: 1px solid #E2E5E8; border-radius: 12px; padding: 14px 16px; margin-top: 12px; background: #FFFFFF; }
+    .item-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .fname { font-weight: 600; font-size: 15px; word-break: break-all; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+    .b-ok { background: #E7F4EC; color: #1B6B3E; }
+    .b-bad { background: #FBEAEA; color: #C81E1E; }
+    .b-neutral { background: #EDF0F2; color: #4A5560; }
+    .hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; word-break: break-all; background: #F4F5F3; padding: 8px 10px; border-radius: 8px; margin-top: 8px; }
+    .meta { font-size: 13px; color: #4A5560; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .actions button { min-height: 40px; padding: 6px 12px; font-size: 13px; }
+    a { color: #0F4C5C; font-weight: 500; }
+    .nav { font-size: 14px; }
+    .empty { color: #4A5560; font-size: 14px; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <section class="card">
+    <div class="tag">100% LOCAL IN YOUR BROWSER · NO UPLOAD · NO ACCOUNT</div>
+    <h1>SiteProof SHA-256 Hash Verifier</h1>
+    <p>Use this free tool to check whether a SiteProof PDF report or exported evidence photo has changed since it was generated. Paste the SHA-256 values printed in the PDF's hash appendix below, then select or drop your files.</p>
+    <p class="note">Privacy by design: hashing runs entirely inside your browser on this device. Your files and pasted hashes are never uploaded to our servers (we do not operate file-upload servers). You can even save this page and use it offline.</p>
+    <p class="nav"><a href="index.html">← SiteProof Support &amp; FAQ</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a></p>
+  </section>
+
+  <section class="card">
+    <h2>1. Expected SHA-256 values (from PDF report)</h2>
+    <p style="margin-top:0">Paste one or more 64-character hex hashes copied from the report's SHA-256 manifest / appendix. Leave blank to simply compute hashes without matching.</p>
+    <label for="expected" style="font-size:14px;font-weight:600">Expected hashes (whitespace or line separated)</label>
+    <textarea id="expected" placeholder="e.g. 3a7f...9c2e&#10;Paste one or several SHA-256 values here" spellcheck="false" autocomplete="off"></textarea>
+  </section>
+
+  <section class="card">
+    <h2>2. Select or drop files to verify</h2>
+    <div id="dropzone" role="button" tabindex="0" aria-label="Choose files or drop files here">
+      <strong>Drop PDF / JPG / ZIP files here</strong> or click to choose files
+      <div class="meta">Files are read locally into memory for hashing only and are never stored on this site.</div>
+    </div>
+    <input type="file" id="fileInput" multiple style="display:none" aria-label="Select files to hash">
+    <div class="actions">
+      <button type="button" class="primary" id="chooseBtn">Choose Files</button>
+      <button type="button" class="secondary" id="clearBtn">Clear Results</button>
+      <span class="meta" id="engineLabel" style="align-self:center"></span>
+    </div>
+    <div id="results"><div class="empty" id="emptyMsg">No files hashed yet.</div></div>
+  </section>
+
+  <section class="card">
+    <h2>What a match proves — and what it does not</h2>
+    <ul>
+      <li><strong>Match:</strong> The file's SHA-256 digest equals one listed in the report, so this exact byte-for-byte file matches the recorded digest. Even a 1-byte change produces a completely different digest.</li>
+      <li><strong>Mismatch:</strong> None of the expected hashes you pasted match this file. The file may be a different export, compressed by a messaging app, or modified after export.</li>
+      <li><strong>Limits:</strong> Hash comparison is tamper-evidence for exported files, not government notarization. Always compare against the SHA-256 printed in the original PDF report you received from the sender.</li>
+    </ul>
+  </section>
+
+<script>
+(() => {
+  'use strict';
+
+  // Pure JS SHA-256 fallback for offline file:// or non-secure-context usage (verified against Node crypto in tests).
+  const K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+  const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+
+  function sha256HexJsSync(input) {
+    const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
+    const bitLenHi = Math.floor(bytes.length / 0x20000000);
+    const bitLenLo = (bytes.length * 8) >>> 0;
+    const padLen = (64 - ((bytes.length + 9) % 64)) % 64;
+    const total = bytes.length + 1 + padLen + 8;
+    const msg = new Uint8Array(total);
+    msg.set(bytes, 0);
+    msg[bytes.length] = 0x80;
+    const dv = new DataView(msg.buffer);
+    dv.setUint32(total - 8, bitLenHi, false);
+    dv.setUint32(total - 4, bitLenLo, false);
+
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a,
+        h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    const w = new Int32Array(64);
+
+    for (let off = 0; off < total; off += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getInt32(off + i * 4, false);
+      for (let i = 16; i < 64; i++) {
+        const x = w[i - 15], y = w[i - 2];
+        const s0 = rotr(x, 7) ^ rotr(x, 18) ^ (x >>> 3);
+        const s1 = rotr(y, 17) ^ rotr(y, 19) ^ (y >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0;
+        d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      h0 = (h0 + a) | 0; h1 = (h1 + b) | 0; h2 = (h2 + c) | 0; h3 = (h3 + d) | 0;
+      h4 = (h4 + e) | 0; h5 = (h5 + f) | 0; h6 = (h6 + g) | 0; h7 = (h7 + h) | 0;
+    }
+    return [h0, h1, h2, h3, h4, h5, h6, h7].map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+
+  async function sha256Hex(input) {
+    const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
+    if (typeof crypto !== 'undefined' && crypto.subtle && typeof crypto.subtle.digest === 'function') {
+      try {
+        const buf = await crypto.subtle.digest('SHA-256', bytes);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (_) {
+        return sha256HexJsSync(bytes);
+      }
+    }
+    return sha256HexJsSync(bytes);
+  }
+
+  function extractHashes(text) {
+    const found = (text || '').toLowerCase().match(/\b[0-9a-f]{64}\b/g);
+    return found ? Array.from(new Set(found)) : [];
+  }
+
+  function compareHashes(computedHex, expectedText) {
+    const list = extractHashes(expectedText);
+    if (!list.length) return { status: 'none', label: 'Computed (paste expected hash to compare)' };
+    return list.includes(computedHex.toLowerCase())
+      ? { status: 'match', label: 'Match — unchanged' }
+      : { status: 'mismatch', label: 'Mismatch — not in expected list' };
+  }
+
+  // Expose pure functions for automated verification harnesses.
+  window.SiteProofHasher = { sha256Hex, sha256HexJsSync, extractHashes, compareHashes };
+
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const resultsEl = document.getElementById('results');
+  const expectedEl = document.getElementById('expected');
+  const engineLabel = document.getElementById('engineLabel');
+  let records = [];
+
+  engineLabel.textContent = (typeof crypto !== 'undefined' && crypto.subtle) ? 'Engine: WebCrypto SHA-256 (local)' : 'Engine: Built-in JS SHA-256 (local, offline-capable)';
+
+  function render() {
+    resultsEl.innerHTML = '';
+    if (!records.length) {
+      const d = document.createElement('div');
+      d.className = 'empty';
+      d.textContent = 'No files hashed yet.';
+      resultsEl.appendChild(d);
+      return;
+    }
+    records.forEach((r, idx) => {
+      const cmp = compareHashes(r.hash, expectedEl.value);
+      const wrap = document.createElement('div');
+      wrap.className = 'item';
+      wrap.setAttribute('data-testid', 'hash-item');
+
+      const head = document.createElement('div');
+      head.className = 'item-head';
+      const nameEl = document.createElement('span');
+      nameEl.className = 'fname';
+      nameEl.textContent = r.name;
+      const badge = document.createElement('span');
+      badge.className = 'badge ' + (cmp.status === 'match' ? 'b-ok' : cmp.status === 'mismatch' ? 'b-bad' : 'b-neutral');
+      badge.setAttribute('data-status', cmp.status);
+      badge.textContent = cmp.label;
+      head.appendChild(nameEl);
+      head.appendChild(badge);
+
+      const hashEl = document.createElement('div');
+      hashEl.className = 'hash';
+      hashEl.textContent = r.hash;
+
+      const metaEl = document.createElement('div');
+      metaEl.className = 'meta';
+      metaEl.textContent = r.size.toLocaleString('en-US') + ' bytes';
+
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'secondary';
+      copyBtn.style.marginLeft = '0';
+      copyBtn.textContent = 'Copy SHA-256';
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(r.hash);
+          copyBtn.textContent = 'Copied';
+        } catch (_) {
+          copyBtn.textContent = r.hash.slice(0, 10) + '… (select text to copy)';
+        }
+      });
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'secondary';
+      removeBtn.textContent = 'Remove';
+      removeBtn.addEventListener('click', () => {
+        records.splice(idx, 1);
+        render();
+      });
+      actions.appendChild(copyBtn);
+      actions.appendChild(removeBtn);
+
+      wrap.appendChild(head);
+      wrap.appendChild(hashEl);
+      wrap.appendChild(metaEl);
+      wrap.appendChild(actions);
+      resultsEl.appendChild(wrap);
+    });
+  }
+
+  async function handleFiles(fileList) {
+    const files = Array.from(fileList || []);
+    for (const f of files) {
+      const buf = new Uint8Array(await f.arrayBuffer());
+      const hash = await sha256Hex(buf);
+      records.push({ name: f.name, size: f.size, hash });
+    }
+    render();
+  }
+
+  expectedEl.addEventListener('input', render);
+  fileInput.addEventListener('change', () => { handleFiles(fileInput.files); fileInput.value = ''; });
+  document.getElementById('chooseBtn').addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+  document.getElementById('clearBtn').addEventListener('click', () => { records = []; render(); });
+
+  ['dragenter', 'dragover'].forEach(ev => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove('over'); }));
+  dropzone.addEventListener('drop', (e) => { if (e.dataTransfer && e.dataTransfer.files) handleFiles(e.dataTransfer.files); });
+})();
+</script>
+</body>
+</html>
